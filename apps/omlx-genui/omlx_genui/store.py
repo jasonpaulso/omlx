@@ -93,6 +93,7 @@ class Store:
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA foreign_keys=ON")
         self._migrate()
+        self.interrupt_stale_runs()
 
     def close(self) -> None:
         self._db.close()
@@ -111,6 +112,38 @@ class Store:
                 if statement.strip():
                     self._db.execute(statement)
             self._db.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+
+    def get_conversation(self, conversation_id: str) -> dict | None:
+        row = self._db.execute(
+            "SELECT id, title, created_at, updated_at FROM conversations WHERE id = ?",
+            (conversation_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def start_run(self, conversation_id: str) -> str:
+        run_id = uuid.uuid4().hex
+        with self._db:
+            self._db.execute(
+                "INSERT INTO runs (id, conversation_id, status, started_at) "
+                "VALUES (?, ?, 'running', ?)",
+                (run_id, conversation_id, time.time()),
+            )
+        return run_id
+
+    def finish_run(self, run_id: str, status: str) -> None:
+        with self._db:
+            self._db.execute(
+                "UPDATE runs SET status = ?, finished_at = ? WHERE id = ?",
+                (status, time.time(), run_id),
+            )
+
+    def interrupt_stale_runs(self) -> None:
+        with self._db:
+            self._db.execute(
+                "UPDATE runs SET status = 'interrupted', finished_at = ? "
+                "WHERE status = 'running'",
+                (time.time(),),
+            )
 
     def create_conversation(self, title: str) -> dict:
         now = time.time()

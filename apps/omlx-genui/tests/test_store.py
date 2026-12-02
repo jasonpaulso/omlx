@@ -5,13 +5,6 @@ import pytest
 from omlx_genui.store import SCHEMA_VERSION, Store, db_path
 
 
-@pytest.fixture
-def store(tmp_path):
-    store = Store(db_path(tmp_path))
-    yield store
-    store.close()
-
-
 def test_database_lives_under_base_path(tmp_path, store):
     assert db_path(tmp_path) == tmp_path / "genui" / "genui.db"
     assert db_path(tmp_path).is_file()
@@ -79,3 +72,17 @@ def test_audit_records_calls(store):
     store.record_audit("models.unload", {"id": "m"}, "unloaded", "write", "user")
     row = store._db.execute("SELECT tool, confirmed_by FROM audit").fetchone()
     assert tuple(row) == ("models.unload", "user")
+
+
+def test_runs_track_status_and_interrupted_runs_are_closed_on_reopen(tmp_path):
+    first = Store(db_path(tmp_path))
+    conversation = first.create_conversation("Runs")
+    done = first.start_run(conversation["id"])
+    first.finish_run(done, "finished")
+    first.start_run(conversation["id"])
+    first.close()
+
+    second = Store(db_path(tmp_path))
+    rows = second._db.execute("SELECT status FROM runs ORDER BY started_at").fetchall()
+    assert [row["status"] for row in rows] == ["finished", "interrupted"]
+    second.close()
