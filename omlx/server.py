@@ -899,6 +899,25 @@ else:
     app.include_router(_web_ui.router)
 app.include_router(admin_router)
 
+
+def _load_genui():
+    """Return the omlx_genui package, or None when it is not installed."""
+    if _web_ui is None or importlib.util.find_spec("omlx_genui") is None:
+        return None
+    return importlib.import_module("omlx_genui")
+
+
+_genui = _load_genui()
+if _genui is not None:
+    _genui.set_host(
+        _genui.GenUIHost(
+            require_admin=require_admin,
+            is_admin=is_admin_request,
+            base_path=lambda: Path(_server_state.global_settings.base_path),
+        )
+    )
+    app.include_router(_genui.router)
+
 _cluster_routes_registered = False
 
 

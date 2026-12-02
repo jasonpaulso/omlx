@@ -240,7 +240,7 @@ version = {attr = "omlx._version.__version__"}
 
 [tool.setuptools.packages.find]
 # omlx_web ships in the same wheel. Without apps/ the wheel is API-only.
-where = [".", "apps/omlx-web"]
+where = [".", "apps/omlx-web", "apps/omlx-genui"]
 include = ["omlx*"]
 
 [tool.setuptools.package-data]
@@ -251,6 +251,7 @@ include = ["omlx*"]
 ]
 "omlx.admin" = ["bench_corpora/*"]
 "omlx_web" = ["templates/**/*.html", "static/**/*", "i18n/*.json"]
+"omlx_genui" = ["static/**/*"]
 "omlx.eval" = ["data/*.jsonl"]
 "omlx.patches.deepseek_v41" = ["LICENSE"]
 "omlx.custom_kernels.attention" = ["*.metallib", "*.so"]

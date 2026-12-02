@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oMLX GenUI</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; }
+  main { max-width: 32rem; padding: 1.5rem; }
+  code { font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>oMLX GenUI</h1>
+  <p>The agent-first dashboard is not built yet. This page confirms the package is mounted.</p>
+  <p>Classic dashboard: <a href="/admin/dashboard">/admin/dashboard</a></p>
+  <p id="status">Connecting to <code>/ui/api/events</code>…</p>
+</main>
+<script>
+  const status = document.getElementById("status");
+  const events = new EventSource("/ui/api/events");
+  events.onopen = () => { status.textContent = "Event stream connected."; };
+  events.onerror = () => { status.textContent = "Event stream disconnected."; };
+</script>
+</body>
+</html>

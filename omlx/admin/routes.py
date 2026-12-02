@@ -2214,7 +2214,7 @@ async def auto_login(
     """
     if not web_ui_enabled():
         raise HTTPException(status_code=404, detail="Not Found")
-    if not redirect.startswith("/admin"):
+    if not (redirect.startswith("/admin") or redirect in ("/ui", "/ui/")):
         raise HTTPException(status_code=400, detail="Invalid redirect path")
 
     global_settings = _get_global_settings()

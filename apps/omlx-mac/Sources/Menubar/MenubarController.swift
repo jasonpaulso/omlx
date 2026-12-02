@@ -9,6 +9,8 @@
 //   • Serving Stats     (Session + All-Time submenu)
 //   • Open Web Dashboard (enabled when running — opens the web admin
 //                        dashboard in the browser via /admin/auto-login)
+//   • Open GenUI Dashboard (enabled when running — opens /ui, the agent-first
+//                        dashboard, via /admin/auto-login)
 //   • Chat with oMLX    (enabled when running — opens /admin/chat in browser)
 //   • Settings…         (Cmd-, — opens the SwiftUI AppView window via the
 //                        openAppView callback; available even when stopped)
@@ -100,6 +102,7 @@ final class MenubarController: NSObject {
     private var memoryPanelHost: NSHostingView<AnyView>?
     private var adminPanelItem: NSMenuItem!
     private var webAdminItem: NSMenuItem!
+    private var genUIItem: NSMenuItem!
     private var chatItem: NSMenuItem!
     private var updateItem: NSMenuItem!
 
@@ -335,6 +338,13 @@ final class MenubarController: NSObject {
                             symbol: "globe")
         menu.addItem(webAdminItem)
 
+        genUIItem = item(String(localized: "menubar.item.genui_dashboard",
+                                defaultValue: "Open GenUI Dashboard",
+                                comment: "Menubar item that opens the agent-first GenUI dashboard with auto-login"),
+                         action: #selector(openGenUI),
+                         symbol: "sparkles")
+        menu.addItem(genUIItem)
+
         chatItem = item(String(localized: "menubar.item.chat",
                                defaultValue: "Chat with oMLX",
                                comment: "Menubar item that opens the browser-based chat dashboard"),
@@ -445,6 +455,7 @@ final class MenubarController: NSObject {
             : MenubarController.menuAvailability(for: state)
         adminPanelItem.isEnabled = availability.settings
         webAdminItem.isEnabled = availability.webDashboard
+        genUIItem.isEnabled = availability.webDashboard
         chatItem.isEnabled = availability.chat
 
         refreshUpdateMenuItem()
@@ -1136,16 +1147,24 @@ final class MenubarController: NSObject {
     }
 
     @objc private func openWebAdmin() {
+        openAdminURL(redirect: "/admin/dashboard")
+    }
+
+    @objc private func openGenUI() {
+        openAdminURL(redirect: "/ui/")
+    }
+
+    private func openAdminURL(redirect: String) {
         guard serverIsRunning else { return }
         let url: URL
         if remoteMonitor != nil {
             let ep = config.endpoint
-            guard let u = MenubarController.webAdminURL(host: ep.host, port: ep.port, apiKey: ep.apiKey, scheme: ep.scheme) else { return }
+            guard let u = MenubarController.webAdminURL(host: ep.host, port: ep.port, apiKey: ep.apiKey, redirect: redirect, scheme: ep.scheme) else { return }
             url = u
         } else {
             let host = MenubarController.displayHost(server: server, fallback: config.host)
             let port = MenubarController.displayPort(server: server, fallback: config.port)
-            guard let u = MenubarController.webAdminURL(host: host, port: port, apiKey: config.apiKey) else { return }
+            guard let u = MenubarController.webAdminURL(host: host, port: port, apiKey: config.apiKey, redirect: redirect) else { return }
             url = u
         }
         NSWorkspace.shared.open(url)
