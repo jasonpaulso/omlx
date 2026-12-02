@@ -914,6 +914,8 @@ if _genui is not None:
             require_admin=require_admin,
             is_admin=is_admin_request,
             base_path=lambda: Path(_server_state.global_settings.base_path),
+            asgi_app=lambda: app,
+            api_key=configured_api_key,
         )
     )
     app.include_router(_genui.router)

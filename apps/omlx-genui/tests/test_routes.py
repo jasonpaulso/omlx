@@ -88,3 +88,9 @@ def test_static_rejects_path_traversal(client):
     assert resp.status_code == 404
     assert client.get("/ui/static/%2e%2e/routes.py").status_code == 404
     assert client.get("/ui/static/index.html").status_code == 200
+
+
+async def test_agent_client_is_accepted_by_the_real_admin_auth(client):
+    async with routes._client() as agent_client:
+        resp = await agent_client.get("/admin/api/device-info")
+    assert resp.status_code not in (401, 403)
