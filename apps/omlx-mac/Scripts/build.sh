@@ -628,6 +628,17 @@ rsync -a \
     || die "omlx_web templates are missing from the app bundle."
 ok "  + omlx_web package"
 
+log "Copying omlx_genui package from source tree…"
+rm -rf "$RESOURCES_DIR/omlx_genui"
+mkdir -p "$RESOURCES_DIR/omlx_genui"
+rsync -a \
+    --exclude='__pycache__' \
+    --exclude='*.pyc' \
+    "$REPO_ROOT/apps/omlx-genui/omlx_genui/" "$RESOURCES_DIR/omlx_genui/"
+[ -f "$RESOURCES_DIR/omlx_genui/static/index.html" ] \
+    || die "omlx_genui static files are missing from the app bundle."
+ok "  + omlx_genui package"
+
 if [ "$WITH_CUSTOM_KERNEL" = "1" ]; then
     _validate_packaged_custom_kernel_extensions \
         "$(_custom_kernel_donor_python)" "$RESOURCES_DIR/omlx/custom_kernels"

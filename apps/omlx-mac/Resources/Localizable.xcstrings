@@ -60848,6 +60848,18 @@
           }
         }
       }
+    },
+    "menubar.item.genui_dashboard" : {
+      "comment" : "Menubar item that opens the agent-first GenUI dashboard with auto-login",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open GenUI Dashboard"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
